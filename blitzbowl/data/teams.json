@@ -1,0 +1,1065 @@
+{
+ "dwarf": {
+  "name": "Dwarf",
+  "er": 4,
+  "source": "4E rulebook (verified)",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 4,
+    "block": 1,
+    "throw": 5,
+    "armour": 2,
+    "skills": []
+   },
+   {
+    "position": "Runner",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": 2,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   },
+   {
+    "position": "Troll Slayer",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 6,
+    "armour": 4,
+    "skills": [
+     "frenzied"
+    ]
+   }
+  ]
+ },
+ "norse": {
+  "name": "Norse",
+  "er": 3,
+  "source": "4E rulebook (verified)",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Beer Boar",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": null,
+    "armour": 6,
+    "skills": [
+     "pickMeUp"
+    ]
+   },
+   {
+    "position": "Berserker",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   },
+   {
+    "position": "Valkyrie",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 3,
+    "armour": 4,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Ulfwerener",
+    "count": 1,
+    "move": 6,
+    "block": 2,
+    "throw": 6,
+    "armour": 3,
+    "skills": [
+     "frenzied"
+    ]
+   }
+  ]
+ },
+ "amazon": {
+  "name": "Amazon",
+  "er": 4,
+  "source": "4E rulebook (verified)",
+  "players": [
+   {
+    "position": "Eagle Warrior Linewoman",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Python Warrior Thrower",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 3,
+    "armour": 4,
+    "skills": [
+     "handlingSkills"
+    ]
+   },
+   {
+    "position": "Piranha Warrior Blitzer",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "hitAndRun"
+    ]
+   },
+   {
+    "position": "Jaguar Warrior Blocker",
+    "count": 1,
+    "move": 6,
+    "block": 2,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "defensive"
+    ]
+   }
+  ]
+ },
+ "vampire": {
+  "name": "Vampire",
+  "er": 4,
+  "source": "4E rulebook (verified)",
+  "players": [
+   {
+    "position": "Thrall",
+    "count": 4,
+    "move": 6,
+    "block": 1,
+    "throw": 5,
+    "armour": 6,
+    "skills": [
+     "minion"
+    ]
+   },
+   {
+    "position": "Vampire Runner",
+    "count": 1,
+    "move": 8,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "bloodlust"
+    ]
+   },
+   {
+    "position": "Vampire Thrower",
+    "count": 1,
+    "move": 6,
+    "block": 2,
+    "throw": 2,
+    "armour": 3,
+    "skills": [
+     "bloodlust"
+    ]
+   },
+   {
+    "position": "Vampire Blitzer",
+    "count": 1,
+    "move": 6,
+    "block": 2,
+    "throw": 5,
+    "armour": 3,
+    "skills": [
+     "bloodlust"
+    ]
+   }
+  ]
+ },
+ "snotling": {
+  "name": "Snotling",
+  "er": 5,
+  "source": "4E rulebook (verified)",
+  "players": [
+   {
+    "position": "Snotling",
+    "count": 6,
+    "move": 5,
+    "block": 1,
+    "throw": 5,
+    "armour": null,
+    "skills": [
+     "insignificant"
+    ]
+   },
+   {
+    "position": "Fungus Flinga",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": null,
+    "skills": [
+     "bomber"
+    ]
+   },
+   {
+    "position": "Fun-Hoppa",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 5,
+    "armour": null,
+    "skills": [
+     "leap"
+    ]
+   },
+   {
+    "position": "Pump Wagon",
+    "count": 1,
+    "move": "D6",
+    "block": 3,
+    "throw": null,
+    "armour": 3,
+    "skills": [
+     "warMachine"
+    ]
+   },
+   {
+    "position": "Stilty Runna",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 5,
+    "armour": null,
+    "skills": []
+   }
+  ]
+ },
+ "elf": {
+  "name": "Elven Union",
+  "er": 4,
+  "source": "4E rulebook (verified)",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 3,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Thrower",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 2,
+    "armour": 4,
+    "skills": [
+     "expertPasser"
+    ]
+   },
+   {
+    "position": "Catcher",
+    "count": 1,
+    "move": 8,
+    "block": 1,
+    "throw": 3,
+    "armour": 5,
+    "skills": [
+     "catchersInstincts"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 3,
+    "armour": 3,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   }
+  ]
+ },
+ "orc": {
+  "name": "Orc",
+  "er": 4,
+  "source": "3rd-edition card; matches the 4E rulebook's description of the roster, numbers not printed there",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": 2,
+    "skills": []
+   },
+   {
+    "position": "Thrower",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 3,
+    "armour": 3,
+    "skills": [
+     "handlingSkills"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 2,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   },
+   {
+    "position": "Big Un Blocker",
+    "count": 1,
+    "move": 5,
+    "block": 2,
+    "throw": 6,
+    "armour": 2,
+    "skills": []
+   }
+  ]
+ },
+ "woodElf": {
+  "name": "Wood Elf",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E; Wardancer given 4E 'Wardance' (free Sidestep) in place of 3E 'Rush'",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 5,
+    "skills": []
+   },
+   {
+    "position": "Thrower",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 2,
+    "armour": 5,
+    "skills": [
+     "handlingSkills"
+    ]
+   },
+   {
+    "position": "Catcher",
+    "count": 1,
+    "move": 8,
+    "block": 1,
+    "throw": 4,
+    "armour": 6,
+    "skills": [
+     "catchersInstincts"
+    ]
+   },
+   {
+    "position": "Wardancer",
+    "count": 1,
+    "move": 8,
+    "block": 1,
+    "throw": 4,
+    "armour": 5,
+    "skills": [
+     "wardance"
+    ]
+   }
+  ]
+ },
+ "blackOrc": {
+  "name": "Black Orc",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Goblin Bruiser",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 6,
+    "skills": [
+     "elusive"
+    ]
+   },
+   {
+    "position": "Black Orc",
+    "count": 3,
+    "move": 4,
+    "block": 2,
+    "throw": 5,
+    "armour": 2,
+    "skills": []
+   }
+  ]
+ },
+ "chaos": {
+  "name": "Chaos Chosen",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Beastman",
+    "count": 4,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "headbutt"
+    ]
+   },
+   {
+    "position": "Chosen Blocker",
+    "count": 2,
+    "move": 5,
+    "block": 2,
+    "throw": 5,
+    "armour": 2,
+    "skills": []
+   }
+  ]
+ },
+ "darkElf": {
+  "name": "Dark Elf",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": []
+   },
+   {
+    "position": "Runner",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 3,
+    "armour": 4,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   },
+   {
+    "position": "Witch Elf",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 5,
+    "armour": 4,
+    "skills": [
+     "frenzied"
+    ]
+   }
+  ]
+ },
+ "gnome": {
+  "name": "Gnome",
+  "er": 6,
+  "source": "3rd-edition card, NOT verified for 4E (Illusionist 'Trickster' and Fox 'My Ball' abilities not modelled)",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 4,
+    "move": 5,
+    "block": 1,
+    "throw": 5,
+    "armour": 6,
+    "skills": []
+   },
+   {
+    "position": "Illusionist",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 3,
+    "armour": 6,
+    "skills": []
+   },
+   {
+    "position": "Beastmaster",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": 5,
+    "skills": [
+     "claws"
+    ]
+   },
+   {
+    "position": "Woodland Fox",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 6,
+    "armour": null,
+    "skills": []
+   },
+   {
+    "position": "Treeman",
+    "count": 1,
+    "move": 2,
+    "block": 2,
+    "throw": 5,
+    "armour": 2,
+    "skills": [
+     "hulkingBrute",
+     "hurlTeammate"
+    ]
+   }
+  ]
+ },
+ "goblin": {
+  "name": "Goblin",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Goblin",
+    "count": 6,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 6,
+    "skills": [
+     "elusive"
+    ]
+   },
+   {
+    "position": "Troll",
+    "count": 1,
+    "move": 4,
+    "block": 2,
+    "throw": 5,
+    "armour": 2,
+    "skills": [
+     "hulkingBrute",
+     "hurlTeammate"
+    ]
+   }
+  ]
+ },
+ "halfling": {
+  "name": "Halfling",
+  "er": 2,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 4,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": 6,
+    "skills": []
+   },
+   {
+    "position": "Catcher",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": 6,
+    "skills": [
+     "catchersInstincts"
+    ]
+   },
+   {
+    "position": "Hefty",
+    "count": 1,
+    "move": 5,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "standFirm"
+    ]
+   },
+   {
+    "position": "Treeman",
+    "count": 1,
+    "move": 2,
+    "block": 2,
+    "throw": 5,
+    "armour": 2,
+    "skills": [
+     "hulkingBrute",
+     "hurlTeammate"
+    ]
+   }
+  ]
+ },
+ "human": {
+  "name": "Human",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": []
+   },
+   {
+    "position": "Thrower",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 3,
+    "armour": 3,
+    "skills": [
+     "handlingSkills"
+    ]
+   },
+   {
+    "position": "Catcher",
+    "count": 1,
+    "move": 8,
+    "block": 1,
+    "throw": 4,
+    "armour": 5,
+    "skills": [
+     "catchersInstincts"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   }
+  ]
+ },
+ "khorne": {
+  "name": "Khorne",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Marauder",
+    "count": 3,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Khorngor",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "headbutt"
+    ]
+   },
+   {
+    "position": "Bloodseeker",
+    "count": 2,
+    "move": 5,
+    "block": 2,
+    "throw": 6,
+    "armour": 3,
+    "skills": [
+     "enforcer"
+    ]
+   }
+  ]
+ },
+ "lizardmen": {
+  "name": "Lizardmen",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Skink Runner",
+    "count": 2,
+    "move": 8,
+    "block": 1,
+    "throw": 4,
+    "armour": 6,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Chameleon Skink Catcher",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 3,
+    "armour": 5,
+    "skills": [
+     "catchersInstincts"
+    ]
+   },
+   {
+    "position": "Saurus Blocker",
+    "count": 3,
+    "move": 6,
+    "block": 2,
+    "throw": 6,
+    "armour": 2,
+    "skills": []
+   }
+  ]
+ },
+ "necromantic": {
+  "name": "Necromantic",
+  "er": 5,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Zombie",
+    "count": 3,
+    "move": 4,
+    "block": 1,
+    "throw": 6,
+    "armour": 3,
+    "skills": []
+   },
+   {
+    "position": "Ghoul",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Wraith",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": null,
+    "armour": 3,
+    "skills": [
+     "ethereal"
+    ]
+   },
+   {
+    "position": "Werewolf",
+    "count": 1,
+    "move": 8,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "claws"
+    ]
+   },
+   {
+    "position": "Flesh Golem",
+    "count": 1,
+    "move": 4,
+    "block": 2,
+    "throw": 6,
+    "armour": 2,
+    "skills": []
+   }
+  ]
+ },
+ "noble": {
+  "name": "Imperial Nobility",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 2,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Thrower",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 3,
+    "armour": 4,
+    "skills": [
+     "handlingSkills"
+    ]
+   },
+   {
+    "position": "Bodyguard",
+    "count": 2,
+    "move": 6,
+    "block": 1,
+    "throw": 5,
+    "armour": 3,
+    "skills": [
+     "standFirm"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   }
+  ]
+ },
+ "nurgle": {
+  "name": "Nurgle",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 5,
+    "block": 1,
+    "throw": 6,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Pestigor",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 4,
+    "armour": 3,
+    "skills": [
+     "headbutt"
+    ]
+   },
+   {
+    "position": "Bloater",
+    "count": 2,
+    "move": 4,
+    "block": 2,
+    "throw": 6,
+    "armour": 3,
+    "skills": [
+     "standFirm"
+    ]
+   }
+  ]
+ },
+ "ogre": {
+  "name": "Ogre",
+  "er": 5,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Gnoblar",
+    "count": 6,
+    "move": 5,
+    "block": 1,
+    "throw": 5,
+    "armour": 6,
+    "skills": [
+     "titchy"
+    ]
+   },
+   {
+    "position": "Ogre",
+    "count": 2,
+    "move": 5,
+    "block": 2,
+    "throw": 5,
+    "armour": 2,
+    "skills": [
+     "hulkingBrute",
+     "hurlTeammate"
+    ]
+   }
+  ]
+ },
+ "skaven": {
+  "name": "Skaven",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Lineman",
+    "count": 3,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": []
+   },
+   {
+    "position": "Thrower",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 3,
+    "armour": 4,
+    "skills": [
+     "handlingSkills"
+    ]
+   },
+   {
+    "position": "Gutter Runner",
+    "count": 1,
+    "move": 9,
+    "block": 1,
+    "throw": 4,
+    "armour": 5,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Blitzer",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 5,
+    "armour": 3,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   }
+  ]
+ },
+ "undead": {
+  "name": "Shambling Undead",
+  "er": 4,
+  "source": "3rd-edition card, NOT verified for 4E",
+  "players": [
+   {
+    "position": "Skeleton",
+    "count": 2,
+    "move": 5,
+    "block": 1,
+    "throw": 6,
+    "armour": 4,
+    "skills": [
+     "regenerate"
+    ]
+   },
+   {
+    "position": "Zombie",
+    "count": 2,
+    "move": 4,
+    "block": 1,
+    "throw": 6,
+    "armour": 3,
+    "skills": []
+   },
+   {
+    "position": "Ghoul",
+    "count": 1,
+    "move": 7,
+    "block": 1,
+    "throw": 4,
+    "armour": 4,
+    "skills": [
+     "safeHands"
+    ]
+   },
+   {
+    "position": "Wight",
+    "count": 1,
+    "move": 6,
+    "block": 1,
+    "throw": 5,
+    "armour": 3,
+    "skills": [
+     "offensiveSpecialist"
+    ]
+   },
+   {
+    "position": "Mummy",
+    "count": 1,
+    "move": 3,
+    "block": 2,
+    "throw": 6,
+    "armour": 2,
+    "skills": [
+     "mightyBlow"
+    ]
+   }
+  ]
+ }
+}

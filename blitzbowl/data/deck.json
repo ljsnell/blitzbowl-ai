@@ -1,0 +1,125 @@
+{
+ "note": "24 standard challenge cards with the Bonus Play on each back, from the community Blitz Bowl team-value spreadsheet (3rd-edition deck). The 4E box has 26 cards; the two extra 4E cards are unknown, so add them here if you have the deck. Bonus Plays use their 4E wording.",
+ "cards": [
+  {
+   "challenge": "getTheBall",
+   "points": 1,
+   "bonus": "shadow"
+  },
+  {
+   "challenge": "getTheBall",
+   "points": 1,
+   "bonus": "distraction"
+  },
+  {
+   "challenge": "getTogether",
+   "points": 1,
+   "bonus": "reserves"
+  },
+  {
+   "challenge": "moveTheBall",
+   "points": 1,
+   "bonus": "rawTalent"
+  },
+  {
+   "challenge": "moveTheBall",
+   "points": 1,
+   "bonus": "dodge"
+  },
+  {
+   "challenge": "showboatForTheCrowd",
+   "points": 1,
+   "bonus": "rawTalent"
+  },
+  {
+   "challenge": "showboatForTheCrowd",
+   "points": 1,
+   "bonus": "multiBall"
+  },
+  {
+   "challenge": "showUsACompletion",
+   "points": 1,
+   "bonus": "passingPlay"
+  },
+  {
+   "challenge": "showUsACompletion",
+   "points": 1,
+   "bonus": "inspiration"
+  },
+  {
+   "challenge": "spreadOut",
+   "points": 1,
+   "bonus": "reserves"
+  },
+  {
+   "challenge": "getMoving",
+   "points": 2,
+   "bonus": "longMark"
+  },
+  {
+   "challenge": "getMoving",
+   "points": 2,
+   "bonus": "sprint"
+  },
+  {
+   "challenge": "freeUpTheBall",
+   "points": 2,
+   "bonus": "intervention"
+  },
+  {
+   "challenge": "freeUpTheBall",
+   "points": 2,
+   "bonus": "blitz"
+  },
+  {
+   "challenge": "gangUp",
+   "points": 2,
+   "bonus": "inspiration"
+  },
+  {
+   "challenge": "gangUp",
+   "points": 2,
+   "bonus": "toughEnough"
+  },
+  {
+   "challenge": "makeARiskyPass",
+   "points": 2,
+   "bonus": "accuratePass"
+  },
+  {
+   "challenge": "showNoFear",
+   "points": 2,
+   "bonus": "jumpUp"
+  },
+  {
+   "challenge": "takeThemDown",
+   "points": 2,
+   "bonus": "divingTackle"
+  },
+  {
+   "challenge": "takeThemDown",
+   "points": 2,
+   "bonus": "inspiration"
+  },
+  {
+   "challenge": "tieThemUp",
+   "points": 2,
+   "bonus": "assistedPlay"
+  },
+  {
+   "challenge": "tieThemUp",
+   "points": 2,
+   "bonus": "rawTalent"
+  },
+  {
+   "challenge": "breakSomeBones",
+   "points": 3,
+   "bonus": "rushingPlay"
+  },
+  {
+   "challenge": "breakSomeBones",
+   "points": 3,
+   "bonus": "stepAside"
+  }
+ ]
+}
