@@ -1,6 +1,17 @@
-/* Runs the Python engine + AI in Pyodide, off the page's main thread. */
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
-importScripts(PYODIDE + "pyodide.js");
+/* Runs the Python engine + AI in Pyodide, off the page's main thread.
+
+The Pyodide runtime is loaded from ./pyodide/ beside this file when it is there (the published
+artifact ships it, because its sandbox only lets a page download data from its own address);
+otherwise from the CDN (fine when the page is served locally). web/build.py makes the
+published folder, web/dist/. */
+const CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+let PYODIDE = new URL("pyodide/", self.location.href).href;
+try {
+  importScripts(PYODIDE + "pyodide.js");
+} catch (e) {
+  PYODIDE = CDN;
+  importScripts(PYODIDE + "pyodide.js");
+}
 
 const FILES = ["__init__.py", "engine.py", "ai.py", "play.py",
   "data/boards.json", "data/teams.json", "data/deck.json"];
@@ -32,9 +43,15 @@ def save():
 
 let py = null;
 
+let APP = null;   // the published build bundles the game's sources in app.json
+
 async function fetchText(name) {
-  // published artifact: ./blitzbowl/...; repo checkout served from its root: ../blitzbowl/...
-  for (const base of ["blitzbowl/", "../blitzbowl/"]) {
+  if (APP === null) {
+    try { const r = await fetch("app.json"); APP = r.ok ? await r.json() : {}; } catch (e) { APP = {}; }
+  }
+  if (name in APP) return APP[name];
+  // a repository checkout served from its root: ../blitzbowl/...
+  for (const base of ["../blitzbowl/", "blitzbowl/"]) {
     try {
       const r = await fetch(base + name);
       if (r.ok) return await r.text();
@@ -43,9 +60,51 @@ async function fetchText(name) {
   throw new Error("could not load " + name);
 }
 
+// ---- standard library: plain files packed into an uncompressed zip in memory
+const CRC = new Uint32Array(256).map((_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(b) {
+  let c = 0xffffffff;
+  for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function storedZip(files) {           // files: [[name, Uint8Array]]
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for (const [name, data] of files) {
+    const n = enc.encode(name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, n.length, true);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, n.length, true);
+    c.setUint32(42, off, true);
+    parts.push(h, n, data); central.push(c, n);
+    off += 30 + n.length + data.length;
+  }
+  const size = central.reduce((t, x) => t + x.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e], { type: "application/octet-stream" });
+}
+async function localStdlib() {
+  const r = await fetch(PYODIDE + "stdlib.json");
+  if (!r.ok) throw new Error("could not load the Python standard library (" + r.status + ")");
+  const enc = new TextEncoder();
+  const files = Object.entries(await r.json()).map(([n, text]) => [n, enc.encode(text)]);
+  return URL.createObjectURL(storedZip(files));
+}
+
 async function init() {
   post({ type: "progress", text: "Loading Python…" });
-  py = await loadPyodide({ indexURL: PYODIDE });
+  const opts = { indexURL: PYODIDE };
+  if (PYODIDE !== CDN) opts.stdLibURL = await localStdlib();
+  py = await loadPyodide(opts);
   post({ type: "progress", text: "Loading the Blitz Bowl engine…" });
   py.FS.mkdirTree("/home/pyodide/blitzbowl/data");
   for (const f of FILES) {

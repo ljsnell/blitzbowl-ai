@@ -61,6 +61,13 @@ turn and the AI's strength. You coach the blue team at the bottom of the pitch.
 - Undo takes back your last choice, including dice rolled after it.
 - The match is saved in the browser, so "Resume saved match" picks up where you left off.
 
+**Publishing the page** somewhere sandboxed, like a claude.ai artifact: run `python web/build.py`
+and publish `web/dist/`. The sandbox only lets a page download data from its own address and
+won't serve `.zip` or `.py` files. So the build ships the Pyodide runtime, the standard-library
+modules the game uses (listed in `web/stdlib_files.txt`) and the game's sources as JSON, and the
+worker packs the library back into the archive Python expects. If the game starts importing a
+new library module, add it to that list.
+
 **In a terminal:**
 
 ```bash
@@ -187,7 +194,8 @@ blitzbowl/engine.py     rules engine (Game, legal_actions, perform, turn sequenc
 blitzbowl/ai.py         HeuristicAgent (AI coach), RandomAgent, evaluate()
 blitzbowl/simulate.py   CLI match runner and statistics
 blitzbowl/play.py       human-vs-AI session (replay-based) and terminal front end
-web/                    browser front end (index.html + worker.js, runs the engine via Pyodide)
+web/                    browser front end (index.html + worker.js, runs the engine via Pyodide);
+                        build.py makes web/dist/ for publishing
 blitzbowl/data/         boards.json, teams.json, deck.json
 tests/test_engine.py, tests/test_play.py
 ```
