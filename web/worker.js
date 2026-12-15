@@ -19,6 +19,8 @@ def new_game(cfg):
     S = Session(**json.loads(cfg)); return json.dumps(S.advance())
 def answer(i):
     return json.dumps(S.answer(int(i)))
+def answer_setup(placement):
+    return json.dumps(S.answer_setup(json.loads(placement)))
 def undo():
     return json.dumps(S.undo())
 def load_game(text):
@@ -67,6 +69,7 @@ self.onmessage = async (ev) => {
     let out;
     if (m.type === "new") out = call("new_game", JSON.stringify(m.cfg));
     else if (m.type === "answer") out = call("answer", m.i);
+    else if (m.type === "setup") out = call("answer_setup", JSON.stringify(m.placement));
     else if (m.type === "undo") out = call("undo");
     else if (m.type === "load") out = call("load_game", m.text);
     else return;

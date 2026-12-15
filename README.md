@@ -50,6 +50,10 @@ python -m http.server 8000
 Then open http://localhost:8000/web/index.html. Pick both teams, the pitch, who takes the first
 turn and the AI's strength. You coach the blue team at the bottom of the pitch.
 
+- **Set-up:** before kick-off, place each of your players on a square of your End Zone. Click a
+  player, then a gold square; clicking a team-mate's square swaps the two. "Use suggested formation"
+  fills in the AI's layout. If the AI takes the first turn, its team is already on the pitch.
+
 - Click one of your players with a gold ring, then click a highlighted square (hover to see the
   route). Buttons in the side panel cover actions that have no square, plus End turn.
 - Block dice, re-rolls, Challenge Card claims and Bonus Plays come up as questions in the side panel.
@@ -70,7 +74,8 @@ search runs during a replay) and then plays on until you have to choose again. A
 milliseconds. The AI's look-ahead copies get their dice from a separate random-number generator
 (`Game.aux_rng`), so the AI's thinking never shifts the match dice.
 
-Your team's setup uses the AI's formation. The engine offers a Bonus Play only where it can be
+In the terminal, type one square per player (for example `A1 C1 E1 G1 I1 K1`), or leave it blank
+for the suggested formation. The engine offers a Bonus Play only where it can be
 used (for example, "Run + Sprint" shows up as its own option).
 
 ## Pitches

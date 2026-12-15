@@ -103,6 +103,7 @@ BOOL_PROMPT = {
 }
 
 PROMPT = {
+    "setup": "Set up your team: place each player on a square of your End Zone.",
     "action": "Your turn: choose a player and an action ({left} left), or end the turn.",
     "block_pick": "{attacker} blocks {target}: pick the block dice result.",
     "safe_hands": "Safe Hands: choose where the ball bounces first.",
@@ -128,6 +129,9 @@ def nm(k):
     return NAMES.get(k, k)
 
 
+VALUE_KINDS = ("start_bonus", "setup")     # recorded as the value itself, not an option index
+
+
 class NeedInput(Exception):
     def __init__(self, kind, opts, info):
         super().__init__(kind)
@@ -142,7 +146,13 @@ class Seat:
         self.formation = HeuristicAgent(search=False)
 
     def setup(self, g, team, players, squares):
-        return self.formation.setup(g, team, players, squares)
+        suggested = self.formation.setup(g, team, players, squares)
+        if team != HUMAN or not self.sess.cfg.get("custom_setup"):
+            return suggested
+        squares = [s for s in squares if s not in g.board.obstructed]
+        info = {"players": [p.id for p in players], "squares": squares, "suggested": suggested}
+        placed = self.sess.pick(g, team, "setup", [], info, None)
+        return [tuple(s) if s is not None else None for s in placed]
 
     def choose_action(self, g, team, acts):
         opts = [None] + list(acts)
@@ -176,7 +186,7 @@ class Session:
     def __init__(self, team_human, team_ai, board, seed=None, human_first=True, ai_depth=2, ai_samples=4):
         self.boards = load_boards()
         self.teams = load_teams()
-        self.cfg = dict(team_human=team_human, team_ai=team_ai, board=board,
+        self.cfg = dict(team_human=team_human, team_ai=team_ai, board=board, custom_setup=True,
                         seed=random.randrange(1 << 30) if seed is None else seed,
                         human_first=human_first, ai_depth=ai_depth, ai_samples=ai_samples)
         self.record = []
@@ -192,6 +202,7 @@ class Session:
         c = d["cfg"]
         s = cls(c["team_human"], c["team_ai"], c["board"], c["seed"], c["human_first"],
                 c["ai_depth"], c["ai_samples"])
+        s.cfg["custom_setup"] = c.get("custom_setup", False)   # saves from before custom setup
         s.record = d["record"]
         return s
 
@@ -202,12 +213,12 @@ class Session:
                 self.human_marks.append(self.cursor)     # for undo
             v = self.record[self.cursor]
             self.cursor += 1
-            return v if kind == "start_bonus" else opts[v]
+            return v if kind in VALUE_KINDS else opts[v]
         if team == HUMAN:
             raise NeedInput(kind, opts, info)
         self.live = True
         res = ai_fn()
-        v = res if kind == "start_bonus" else opts.index(res)
+        v = res if kind in VALUE_KINDS else opts.index(res)
         self.record.append(v)
         self.cursor += 1
         return res
@@ -219,6 +230,24 @@ class Session:
         if not (0 <= i < len(q["options"])):
             raise ValueError("bad option")
         self.record.append(q["subsets"][i] if q["kind"] == "start_bonus" else i)
+        return self.advance()
+
+    def answer_setup(self, placement):
+        """placement: {player id: [x, y]} for the human's set-up (players left out stay in Reserves)."""
+        q = self.question
+        if q is None or q["kind"] != "setup":
+            raise ValueError("no set-up pending")
+        su = q["setup"]
+        allowed = {tuple(s) for s in su["squares"]}
+        placement = {int(k): (tuple(v) if v is not None else None) for k, v in dict(placement).items()}
+        used = [s for s in placement.values() if s is not None]
+        if any(s not in allowed for s in used):
+            raise ValueError("players must be set up in your End Zone")
+        if len(set(used)) != len(used):
+            raise ValueError("two players on one square")
+        if len(used) < min(len(su["players"]), len(allowed)):
+            raise ValueError("place every player (or fill every square)")
+        self.record.append([list(placement[p]) if placement.get(p) else None for p in su["players"]])
         return self.advance()
 
     def undo(self):
@@ -374,6 +403,8 @@ class Session:
         return {"label": str(o), "sq": None}
 
     def describe(self, g, e):
+        if e.kind == "setup":
+            e.info = dict(e.info)
         info = {}
         for k, v in e.info.items():
             if isinstance(v, Player):
@@ -390,6 +421,11 @@ class Session:
             prompt = tmpl.format(**info)
         except (KeyError, IndexError):
             prompt = tmpl
+        if e.kind == "setup":
+            return {"kind": "setup", "prompt": prompt, "options": [],
+                    "setup": {"players": e.info["players"], "squares": [list(s) for s in e.info["squares"]],
+                              "suggested": {pid: (list(s) if s else None)
+                                            for pid, s in zip(e.info["players"], e.info["suggested"])}}}
         q = {"kind": e.kind, "prompt": prompt,
              "options": [self.option(g, e.kind, o, e.info) for o in e.opts]}
         if e.kind == "start_bonus":
@@ -400,6 +436,9 @@ class Session:
 def tidy(line):
     line = re.sub(r"\((\d+), (\d+)\)", lambda m: fmt((int(m.group(1)), int(m.group(2)))), line)
     return re.sub(r"'(\w+)'", lambda m: nm(m.group(1)), line)
+
+
+COLS = "ABCDEFGHIJK"
 
 
 def fmt(s):
@@ -463,6 +502,24 @@ def main(argv=None):
             return
         q = st["question"]
         print("\n" + q["prompt"])
+        if q["kind"] == "setup":
+            su = q["setup"]
+            print("Squares:", " ".join(fmt(x) for x in su["squares"]))
+            for pid in su["players"]:
+                p = st["players"][pid]
+                print(f"  #{pid} {p['position']}  (suggested {fmt(su['suggested'][pid]) if su['suggested'][pid] else '-'})")
+            while True:
+                r = input("one square per player in that order, e.g. 'F1 G1 ...' (blank = suggested)> ").split()
+                try:
+                    if not r:
+                        place = su["suggested"]
+                    else:
+                        place = {pid: [COLS.index(t[0].upper()), int(t[1:]) - 1] for pid, t in zip(su["players"], r)}
+                    st = s.answer_setup(place)
+                    break
+                except (ValueError, IndexError) as ex:
+                    print("  ", ex)
+            continue
         for i, o in enumerate(q["options"]):
             who = f"#{o['pid']} " if o.get("pid") is not None and q["kind"] == "action" else ""
             print(f"  {i:>3}: {who}{o['label']}")
