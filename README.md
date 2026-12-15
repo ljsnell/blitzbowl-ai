@@ -38,6 +38,41 @@ reliably. The all-pitch total (400 games) is about ±5 points.
 | `--ai-a/--ai-b random` | use a random coach (baseline / testing) |
 | `--seed N` | reproducible runs |
 
+## Play against the AI
+
+**In the browser.** `web/index.html` runs the same Python engine and AI in the browser through
+Pyodide, inside a Web Worker. Serve the repository root and open the page:
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000/web/index.html. Pick both teams, the pitch, who takes the first
+turn and the AI's strength. You coach the blue team at the bottom of the pitch.
+
+- Click one of your players with a gold ring, then click a highlighted square (hover to see the
+  route). Buttons in the side panel cover actions that have no square, plus End turn.
+- Block dice, re-rolls, Challenge Card claims and Bonus Plays come up as questions in the side panel.
+- The AI's moves are replayed one action at a time.
+- Undo takes back your last choice, including dice rolled after it.
+- The match is saved in the browser, so "Resume saved match" picks up where you left off.
+
+**In a terminal:**
+
+```bash
+python -m blitzbowl.play dwarf woodElf --board s1b1      # you are the first team
+```
+
+**How it works** (`blitzbowl/play.py`): the engine asks its agents for decisions from deep
+inside a turn, so it can't stop and wait for a person. `Session` records every decision from both
+coaches. When you answer, it replays the match from its seed with the recorded decisions (no AI
+search runs during a replay) and then plays on until you have to choose again. A replay takes
+milliseconds. The AI's look-ahead copies get their dice from a separate random-number generator
+(`Game.aux_rng`), so the AI's thinking never shifts the match dice.
+
+Your team's setup uses the AI's formation. The engine offers a Bonus Play only where it can be
+used (for example, "Run + Sprint" shows up as its own option).
+
 ## Pitches
 
 The eight avalon.football pitches, parsed from the site's board-plan images (11×15 squares):
@@ -146,6 +181,8 @@ Touchdowns, Armour modifiers, Challenge Cards).
 blitzbowl/engine.py     rules engine (Game, legal_actions, perform, turn sequence, cards)
 blitzbowl/ai.py         HeuristicAgent (AI coach), RandomAgent, evaluate()
 blitzbowl/simulate.py   CLI match runner and statistics
+blitzbowl/play.py       human-vs-AI session (replay-based) and terminal front end
+web/                    browser front end (index.html + worker.js, runs the engine via Pyodide)
 blitzbowl/data/         boards.json, teams.json, deck.json
-tests/test_engine.py
+tests/test_engine.py, tests/test_play.py
 ```

@@ -232,6 +232,8 @@ class Game:
         self.end_reason = None
         self.max_turns = max_turns
         self.stats = [self._blank_stats(), self._blank_stats()]
+        # if set, seeds look-ahead copies so AI search never consumes the match dice
+        self.aux_rng = None
 
     @staticmethod
     def _blank_stats():
@@ -245,7 +247,8 @@ class Game:
         g.board = self.board
         g.tspec = self.tspec
         g.agents = self.agents
-        g.rng = random.Random(self.rng.random())
+        g.rng = random.Random((self.aux_rng or self.rng).random())
+        g.aux_rng = None
         g.logging = False
         g.log_lines = []
         g.sim = self.sim
@@ -479,10 +482,12 @@ class Game:
             return max(1, r + mod) >= p.spec.armour
 
         ok = roll()
+        self.log(f"  armour check for {self.name(p)} ({p.spec.armour}+, mod {mod:+d}): {'holds' if ok else 'fails'}")
         if not ok and self.can_play(p.team, "rawTalent"):
             if self.ask(p.team, "raw_talent_armour", [True, False], player=p):
                 self.play_bonus(p.team, "rawTalent")
                 ok = roll()
+                self.log(f"  re-rolled armour check: {'holds' if ok else 'fails'}")
         return ok
 
     def knock_down(self, p, mod, by_team):
