@@ -61,6 +61,13 @@ turn and the AI's strength. You coach the blue team at the bottom of the pitch.
 - Undo takes back your last choice, including dice rolled after it.
 - The match is saved in the browser, so "Resume saved match" picks up where you left off.
 
+**On GitHub Pages:** `.github/workflows/pages.yml` runs the play tests, runs `web/build.py` and
+publishes `web/dist/` on every push to `main`. To turn it on once, go to the repository's
+Settings → Pages → Build and deployment, and set Source to "GitHub Actions". Then push, or run the
+workflow from the Actions tab. The game appears at `https://<user>.github.io/<repo>/`. GitHub Pages
+on a private repository needs a paid GitHub plan, and the site itself is public even when the
+repository is private.
+
 **Publishing the page** somewhere sandboxed, like a claude.ai artifact: run `python web/build.py`
 and publish `web/dist/`. The sandbox only lets a page download data from its own address and
 won't serve `.zip` or `.py` files. So the build ships the Pyodide runtime, the standard-library
