@@ -56,3 +56,24 @@ def test_custom_setup_is_validated_and_used():
     old = Session.load('{"cfg": {"team_human": "dwarf", "team_ai": "woodElf", "board": "s1b1", "seed": 4,'
                        ' "human_first": true, "ai_depth": 1, "ai_samples": 2}, "record": []}')
     assert old.advance()["question"]["kind"] == "action"          # saves from before keep auto set-up
+
+
+def test_routes_do_not_jut_sideways():
+    """Equally short routes: the real game picks the straightest (the AI's look-ahead need not)."""
+    from blitzbowl.ai import HeuristicAgent
+    from blitzbowl.engine import Game, load_boards, load_teams
+    B, T = load_boards(), load_teams()
+    g = Game(B["s1b1"], [T["woodElf"], T["dwarf"]], [HeuristicAgent(), HeuristicAgent()], seed=1)
+    for t in (0, 1):
+        for p, x in zip(g.team_players(t), (1, 3, 5, 7, 9, 10)):
+            g.place(p, (x, 0 if t == 0 else 14))
+    p = g.players[2]                                   # at (5, 0)
+    paths = {st: path for (st, hb), path in g.run_paths(p, p.spec.move).items()}
+    assert paths[(5, 6)] == [(5, y) for y in range(1, 7)]
+    for dest in [(3, 6), (2, 7), (1, 6)]:              # runs up and to the left never step right
+        assert all(sq[0] <= 5 for sq in paths[dest]), paths[dest]
+    for path in paths.values():                        # every step moves one square
+        prev = p.pos
+        for sq in path:
+            assert max(abs(sq[0] - prev[0]), abs(sq[1] - prev[1])) == 1
+            prev = sq

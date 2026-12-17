@@ -86,6 +86,34 @@ class Board:
         return r
 
 
+def straightest(start, dest, alts):
+    """Among the equally short routes to ``dest`` (``alts``: node -> every parent one step
+    nearer the start), the one that keeps closest to the straight line start -> dest.
+    Nodes are squares, or (square, flag) pairs. Returns the nodes after the start, in order."""
+    sq = (lambda n: n[0]) if isinstance(dest[0], tuple) else (lambda n: n)
+    (x0, y0), (x1, y1) = start, sq(dest)
+    dx, dy = x1 - x0, y1 - y0
+
+    def dev(n):
+        x, y = sq(n)
+        return (dx * (y - y0) - dy * (x - x0)) ** 2
+
+    memo = {}
+
+    def best(n):                       # (cost, route) from the start to n
+        if n in memo:
+            return memo[n]
+        ps = alts.get(n)
+        if not ps:                     # the start
+            r = (0, [])
+        else:
+            c, route = min((best(p) for p in ps), key=lambda t: t[0])
+            r = (c + dev(n), route + [n])
+        memo[n] = r
+        return r
+    return [sq(n) for n in best(dest)[1]]
+
+
 def load_boards():
     return {k: Board(k, v) for k, v in load_json("boards.json").items()}
 
@@ -560,6 +588,9 @@ class Game:
 
         frontier = [(start, start_ball)]
         parent = {(start, start_ball): None}
+        smooth = not self.sim              # straight-looking routes for real moves, not look-ahead
+        alts = {}                          # node -> every parent one step nearer the start
+        layer = {(start, start_ball): 0}
         terminal = set()
         for _step in range(maxmove):
             nxt = []
@@ -592,7 +623,12 @@ class Game:
                             stop = True
                     ns = (n, nhb)
                     if ns in parent:
+                        if smooth and layer.get(ns) == _step + 1:
+                            alts[ns].append(st)
                         continue
+                    if smooth:
+                        alts[ns] = [st]
+                        layer[ns] = _step + 1
                     parent[ns] = st
                     if stop:
                         terminal.add(ns)
@@ -612,6 +648,9 @@ class Game:
                 continue
             if evasive and not warm and st in terminal:
                 continue
+            if smooth:
+                out[st] = straightest(start, st, alts)
+                continue
             path = []
             cur = st
             while cur is not None and cur[0] != start:
@@ -630,13 +669,19 @@ class Game:
         parent = {start: None}
         frontier = [start]
         finals = set()
-        for _ in range(maxmove):
+        smooth = not self.sim
+        alts, layer = {}, {start: 0}
+        for _step in range(maxmove):
             nxt = []
             for sq in frontier:
                 if sq in finals:
                     continue
                 for n in board.nbrs[sq]:
-                    if n in parent or not board.walkable(n):
+                    if n in parent:
+                        if smooth and layer.get(n) == _step + 1:
+                            alts[n].append(sq)
+                        continue
+                    if not board.walkable(n):
                         continue
                     q = self.occ.get(n)
                     if q is not None and q is not p:
@@ -644,6 +689,8 @@ class Game:
                     if n in self.loose and not hand:
                         continue
                     parent[n] = sq
+                    if smooth:
+                        alts[n], layer[n] = [sq], _step + 1
                     if self.standing_opps_adj(n, team, exclude=p):
                         finals.add(n)
                     else:
@@ -651,6 +698,9 @@ class Game:
             frontier = nxt
         out = {}
         for f in finals:
+            if smooth:
+                out[f] = straightest(start, f, alts)
+                continue
             path = []
             c = f
             while c is not None and c != start:
