@@ -211,6 +211,8 @@ blitzbowl/engine.py     rules engine (Game, legal_actions, perform, turn sequenc
 blitzbowl/ai.py         HeuristicAgent (AI coach), RandomAgent, evaluate()
 blitzbowl/simulate.py   CLI match runner and statistics
 blitzbowl/play.py       human-vs-AI session (replay-based) and terminal front end
+blitzbowl/roundrobin.py every team vs every other team (resumable), CSV out
+blitzbowl/report.py     Markdown report from a round-robin CSV
 blitzbowl/match.py      one AI-vs-AI match (used by simulate.py and the browser's watch mode)
 web/                    browser front end (index.html + worker.js, runs the engine via Pyodide);
                         build.py makes web/dist/ for publishing
