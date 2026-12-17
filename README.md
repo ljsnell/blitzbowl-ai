@@ -75,6 +75,16 @@ modules the game uses (listed in `web/stdlib_files.txt`) and the game's sources 
 worker packs the library back into the archive Python expects. If the game starts importing a
 new library module, add it to that list.
 
+**Watching AI vs AI:** on the start screen, choose two teams, a pitch (or all 8 in turn), the AI's
+strength, and how many matches (1–100). Then press "Watch AI vs AI". Matches play out on the pitch,
+or set "Results only" to run them as fast as possible: about 2 seconds a match with the Quick AI.
+The results panel updates after every match. It shows wins, draws and losses, team A's share with
+a 95% range, averages per match (points, touchdowns, card points, knockdowns, injuries, completed
+throws), how matches ended, a table per pitch, and the latest scores. "Copy results (CSV)" copies
+every match's figures in the simulator's CSV format. Teams swap ends and kick-off from match to
+match. With all pitches, each round of 8 is balanced, and over four rounds each pitch sees every
+combination.
+
 **In a terminal:**
 
 ```bash
@@ -201,6 +211,7 @@ blitzbowl/engine.py     rules engine (Game, legal_actions, perform, turn sequenc
 blitzbowl/ai.py         HeuristicAgent (AI coach), RandomAgent, evaluate()
 blitzbowl/simulate.py   CLI match runner and statistics
 blitzbowl/play.py       human-vs-AI session (replay-based) and terminal front end
+blitzbowl/match.py      one AI-vs-AI match (used by simulate.py and the browser's watch mode)
 web/                    browser front end (index.html + worker.js, runs the engine via Pyodide);
                         build.py makes web/dist/ for publishing
 blitzbowl/data/         boards.json, teams.json, deck.json

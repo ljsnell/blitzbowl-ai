@@ -285,40 +285,13 @@ class Session:
         return f"{g.tspec[p.team].name} {p.spec.position} #{p.id}"
 
     def snapshot(self, g, question):
-        players = []
-        for p in g.players:
-            s = p.spec
-            players.append({
-                "id": p.id, "team": p.team, "pos": list(p.pos) if p.pos else None, "status": p.status,
-                "ball": p.ball is not None, "position": s.position, "move": s.move, "block": s.block,
-                "throw": s.throw, "armour": s.armour, "skills": [nm(k) for k in sorted(s.skills)],
-                "acts": sorted(p.acts), "done": p.done,
-            })
-        cards = []
-        for a in g.active:
-            cards.append(None if a is None else {"challenge": nm(a[0]), "text": CHALLENGE_TEXT.get(a[0], ""),
-                                                  "points": a[1], "bonus": nm(a[2]),
-                                                  "bonus_text": BONUS_TEXT.get(a[2], "")})
-        b = g.board
-        return {
-            "board": {"name": b.name, "W": b.W, "H": b.H, "obstructed": [list(s) for s in b.obstructed],
-                      "trapdoors": [list(s) for s in b.trapdoors]},
-            "teams": [g.tspec[0].name, g.tspec[1].name],
-            "players": players,
-            "loose": [list(s) for s in g.loose],
-            "score": list(g.score), "turn": list(g.turn_no), "cur": g.cur,
-            "actions_left": g.actions_left,
-            "hand": [{"key": k, "name": nm(k), "text": BONUS_TEXT.get(k, "")} for k in g.hand[HUMAN]],
-            "used": sorted(g.used_bonus[HUMAN]),
-            "ai_hand": len(g.hand[AI]),
-            "cards": cards, "deck": len(g.deck), "final_turns": g.final_turns,
-            "over": g.over, "winner": g.winner, "end_reason": g.end_reason,
-            "log": [tidy(x) for x in g.log_lines],
+        st = game_state(g)
+        st.update({
             "question": question and {k: v for k, v in question.items() if k != "subsets"},
             "frames": list(self.frames) if question is not None or g.over else [],
             "can_undo": bool(self.human_marks),
-            "stats": g.stats,
-        }
+        })
+        return st
 
     def sq(self, s):
         return list(s) if s is not None else None
@@ -431,6 +404,47 @@ class Session:
         if e.kind == "start_bonus":
             q["subsets"] = e.opts
         return q
+
+
+def game_state(g, flip=False, hand_team=HUMAN):
+    """The match as plain data for a front end. ``flip`` swaps the two teams and mirrors the
+    pitch top to bottom, so that game team 1 is drawn as team 0 at the bottom."""
+    H = g.board.H
+    fy = (lambda s: [s[0], H - 1 - s[1]]) if flip else (lambda s: list(s))
+    ft = (lambda t: 1 - t) if flip else (lambda t: t)
+    pair = (lambda v: [v[1], v[0]]) if flip else (lambda v: list(v))
+    players = []
+    for p in g.players:
+        s = p.spec
+        players.append({
+            "id": p.id, "team": ft(p.team), "pos": fy(p.pos) if p.pos else None, "status": p.status,
+            "ball": p.ball is not None, "position": s.position, "move": s.move, "block": s.block,
+            "throw": s.throw, "armour": s.armour, "skills": [nm(k) for k in sorted(s.skills)],
+            "acts": sorted(p.acts), "done": p.done,
+        })
+    cards = []
+    for a in g.active:
+        cards.append(None if a is None else {"challenge": nm(a[0]), "text": CHALLENGE_TEXT.get(a[0], ""),
+                                              "points": a[1], "bonus": nm(a[2]),
+                                              "bonus_text": BONUS_TEXT.get(a[2], "")})
+    b = g.board
+    return {
+        "board": {"name": b.name, "W": b.W, "H": b.H, "obstructed": [fy(s) for s in b.obstructed],
+                  "trapdoors": [fy(s) for s in b.trapdoors]},
+        "teams": pair([g.tspec[0].name, g.tspec[1].name]),
+        "players": players,
+        "loose": [fy(s) for s in g.loose],
+        "score": pair(g.score), "turn": pair(g.turn_no), "cur": ft(g.cur),
+        "actions_left": g.actions_left,
+        "hand": [{"key": k, "name": nm(k), "text": BONUS_TEXT.get(k, "")} for k in g.hand[hand_team]],
+        "used": sorted(g.used_bonus[hand_team]),
+        "ai_hand": len(g.hand[1 - hand_team]),
+        "cards": cards, "deck": len(g.deck), "final_turns": g.final_turns,
+        "over": g.over, "winner": None if g.winner is None else ft(g.winner), "end_reason": g.end_reason,
+        "log": [tidy(x) for x in g.log_lines],
+        "question": None, "frames": [], "can_undo": False,
+        "stats": pair(g.stats),
+    }
 
 
 def tidy(line):

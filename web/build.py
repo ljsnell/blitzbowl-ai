@@ -54,7 +54,7 @@ def main():
     (dist / "pyodide" / "stdlib.json").write_text(json.dumps(stdlib))
     pkg = root / "blitzbowl"
     app = {}
-    for p in ["__init__.py", "engine.py", "ai.py", "play.py", "data/boards.json", "data/teams.json", "data/deck.json"]:
+    for p in ["__init__.py", "engine.py", "ai.py", "play.py", "match.py", "data/boards.json", "data/teams.json", "data/deck.json"]:
         app[p] = (pkg / p).read_text(encoding="utf-8")
     (dist / "app.json").write_text(json.dumps(app))
     for f in ["index.html", "worker.js"]:

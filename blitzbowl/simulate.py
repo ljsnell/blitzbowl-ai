@@ -18,54 +18,15 @@ import sys
 import time
 from multiprocessing import Pool
 
-from .ai import HeuristicAgent, RandomAgent
-from .engine import Game, load_boards, load_teams
-
-_BOARDS = None
-_TEAMS = None
-
-
-def _init():
-    global _BOARDS, _TEAMS
-    _BOARDS = load_boards()
-    _TEAMS = load_teams()
-
-
-def make_agent(kind, seed, samples, depth=2):
-    if kind == "random":
-        return RandomAgent(seed)
-    return HeuristicAgent(samples=samples, seed=seed, depth=depth)
-
+from .engine import load_boards, load_teams
+from .match import play_match
 
 def play_one(job):
-    """job: (board, team_a, team_b, game_index, seed, ai_a, ai_b, samples, log)"""
-    if _BOARDS is None:
-        _init()
+    """job: (board, team_a, team_b, game_index, seed, ai_a, ai_b, samples, log[, (depth_a, depth_b)])"""
     board, ta, tb, i, seed, ai_a, ai_b, samples, log = job[:9]
-    depth_a, depth_b = job[9] if len(job) > 9 else (2, 2)
-    # alternate which side of the pitch each team uses and who kicks off
-    swap = i % 2 == 1
-    first = (i // 2) % 2
-    teams = [_TEAMS[tb], _TEAMS[ta]] if swap else [_TEAMS[ta], _TEAMS[tb]]
-    ag_a = make_agent(ai_a, seed, samples, depth_a)
-    ag_b = make_agent(ai_b, seed + 1, samples, depth_b)
-    agents = [ag_b, ag_a] if swap else [ag_a, ag_b]
-    g = Game(_BOARDS[board], teams, agents, seed=seed, coach_a=first, log=log)
-    g.play()
-    r = g.result()
-    ia, ib = (1, 0) if swap else (0, 1)        # index of team A / team B inside the game
-    out = {
-        "board": board, "game": i, "seed": seed, "team_a": ta, "team_b": tb,
-        "a_first": int(first == ia),
-        "score_a": r["score"][ia], "score_b": r["score"][ib],
-        "result": "A" if r["winner"] == ia else "B" if r["winner"] == ib else "draw",
-        "end_reason": r["end_reason"], "turns": sum(r["turns"]),
-    }
-    for side, idx in (("a", ia), ("b", ib)):
-        for k, v in r["stats"][idx].items():
-            out[f"{k}_{side}"] = v
-    if log:
-        out["log"] = g.log_lines
+    depth = job[9] if len(job) > 9 else (2, 2)
+    out = play_match(board, ta, tb, i, seed, ai_a, ai_b, samples, depth, log)
+    del out["_game"], out["_swap"]
     return out
 
 
@@ -182,7 +143,7 @@ def main(argv=None):
                          (args.depth_a, args.depth_b)))
     t0 = time.time()
     rows = []
-    with Pool(args.workers, initializer=_init) as pool:
+    with Pool(args.workers) as pool:
         for k, r in enumerate(pool.imap_unordered(play_one, jobs, chunksize=2), 1):
             rows.append(r)
             if k % max(1, len(jobs) // 20) == 0 or k == len(jobs):

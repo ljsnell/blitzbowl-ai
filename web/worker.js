@@ -13,7 +13,7 @@ try {
   importScripts(PYODIDE + "pyodide.js");
 }
 
-const FILES = ["__init__.py", "engine.py", "ai.py", "play.py",
+const FILES = ["__init__.py", "engine.py", "ai.py", "play.py", "match.py",
   "data/boards.json", "data/teams.json", "data/deck.json"];
 
 const GLUE = `
@@ -39,9 +39,34 @@ def load_game(text):
     S = Session.load(text); return json.dumps(S.advance())
 def save():
     return S.save()
+def watch_match(cfg, i):
+    from blitzbowl.match import play_match
+    from blitzbowl.play import game_state
+    c = json.loads(cfg); i = int(i)
+    board = c["boards"][i % len(c["boards"])]
+    obs = None
+    if c.get("animate"):
+        from js import postMessage
+        def obs(g, swap):
+            st = game_state(g, flip=swap)
+            st["log"] = st["log"][-14:]
+            postMessage(json.dumps({"type": "frame", "i": i, "state": st}))
+    nb = len(c["boards"])
+    # which ends and who kicks off: balanced within every round of pitches, and over four rounds
+    # each pitch sees all four combinations
+    j = i + i // nb if nb > 1 else i
+    r = play_match(board, c["a"], c["b"], j, c["seed"] + i, samples=c["samples"],
+                   depth=(c["depth"], c["depth"]), log=True, observer=obs)
+    st = game_state(r.pop("_game"), flip=r.pop("_swap"))
+    r.pop("log", None)
+    r["i"] = i
+    r["board_name"] = st["board"]["name"]
+    return json.dumps({"result": r, "state": st})
 `;
 
 let py = null;
+let engineReady;                       // requests that arrive while Python is loading wait for it
+const readyP = new Promise(r => { engineReady = r; });
 
 let APP = null;   // the published build bundles the game's sources in app.json
 
@@ -112,6 +137,7 @@ async function init() {
   }
   py.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
   py.runPython(GLUE);
+  engineReady();
   post({ type: "ready", meta: JSON.parse(call("meta")) });
 }
 
@@ -125,12 +151,16 @@ self.onmessage = async (ev) => {
   const m = ev.data;
   try {
     if (m.type === "init") return await init();
+    await readyP;
     let out;
     if (m.type === "new") out = call("new_game", JSON.stringify(m.cfg));
     else if (m.type === "answer") out = call("answer", m.i);
     else if (m.type === "setup") out = call("answer_setup", JSON.stringify(m.placement));
     else if (m.type === "undo") out = call("undo");
     else if (m.type === "load") out = call("load_game", m.text);
+    else if (m.type === "watch") {
+      return post(Object.assign({ type: "match", i: m.i }, JSON.parse(call("watch_match", JSON.stringify(m.cfg), m.i))));
+    }
     else return;
     post({ type: "state", state: JSON.parse(out), save: call("save") });
   } catch (e) {

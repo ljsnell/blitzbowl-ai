@@ -102,6 +102,23 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 .sel-info .st span{background:light-dark(#eef3ec,#1f3325);border-radius:6px;padding:2px 8px}
 .over{font-size:22px}
 .hide{display:none!important}
+input[type=range]{width:100%;min-height:32px;accent-color:#1d4a24}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;width:0;background:#1d4a24;transition:width .3s}
+.wspeed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:6px 0 4px}
+.wspeed select{min-height:32px;font-size:13px;padding:2px 8px}
+.wdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin:12px 0 6px}
+.wdl b{display:block;font-family:Teko,sans-serif;font-size:44px;line-height:1}
+.wdl span{font-size:13px;color:var(--muted)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.split i{display:block;height:100%}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.cmp td,.cmp th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp .bar{display:flex;gap:2px;align-items:center;min-width:90px}
+.cmp .bar i{display:block;height:8px;border-radius:4px}
+.recent{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.recent li{padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
 .err{color:var(--ai);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 </style>
@@ -138,6 +155,19 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
     </div>
     <p class="hint">Python runs in your browser, so the first load takes a few seconds. Team rosters marked "3E" are 3rd-edition numbers that haven't been checked against the 4E book.</p>
   </div>
+  <div class="panel">
+    <h2>Watch AI vs AI</h2>
+    <p class="hint" style="margin:4px 0 12px">Two AI coaches play a series. Teams swap ends and kick-off every other match, so neither side is favoured.</p>
+    <div class="grid">
+      <label>Team A (blue)<select id="wA"></select></label>
+      <label>Team B (red)<select id="wB"></select></label>
+      <label>Pitch<select id="wBoard"></select></label>
+      <label>AI strength<select id="wDepth"><option value="1">Quick (one action at a time)</option><option value="2">Strong (plans the whole turn)</option></select></label>
+      <label><span>Number of matches: <output id="wNout">10</output></span><input type="range" id="wN" min="1" max="100" value="10"></label>
+      <label>Show the matches<select id="wSpeed"><option value="350">Animate each action</option><option value="90">Animate, fast</option><option value="0">Results only (fastest)</option></select></label>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="primary" id="bWatch" disabled>Watch AI vs AI</button></div>
+  </div>
 </section>
 
 <main id="game" class="hide">
@@ -155,6 +185,16 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
     <div class="legend" id="legend"></div>
   </div>
   <div>
+    <div class="panel hide" id="wpanel">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="wTitle"></h2>
+        <div class="row"><button id="wStop">Stop</button><button id="wAgain" class="hide">Run again</button><button id="wCopy" class="hide">Copy results (CSV)</button></div>
+      </div>
+      <div class="status" id="wStatus"></div>
+      <div class="prog"><i id="wProg"></i></div>
+      <label class="wspeed">Show the matches <select id="wSpeed2"><option value="350">Animate each action</option><option value="90">Animate, fast</option><option value="0">Results only (fastest)</option></select></label>
+      <div id="wRes"></div>
+    </div>
     <div class="panel" id="qpanel">
       <div class="status" id="busy"></div>
       <p class="prompt" id="prompt"></p>
@@ -166,7 +206,7 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
       <h3>Challenge Cards <span class="hint" id="deck" style="font-family:Inter;font-size:13px"></span></h3>
       <div class="cards" id="cards" style="margin-top:8px"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="handpanel">
       <h3>Your Bonus Plays <span class="hint" id="aihand" style="font-family:Inter;font-size:13px"></span></h3>
       <div class="hand" id="hand" style="margin-top:8px"></div>
     </div>
@@ -190,6 +230,7 @@ const SAVE_KEY = "blitzbowl-vs-ai-save";
 
 let worker, meta = null, S = null, busy = false, selected = null, menuEl = null, animating = false;
 let place = {};   // set-up in progress: player id -> [x, y]
+let mode = "play", engineReady = false, W = null;   // W: the AI-vs-AI series being watched
 const isSetup = st => !!(st && st.question && st.question.kind === "setup");
 
 function setBusy(on, text) {
@@ -208,14 +249,16 @@ function send(msg, text) {
 function startWorker() {
   worker = new Worker("worker.js");
   worker.onmessage = ev => {
-    const m = ev.data;
+    const m = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
     if (m.type === "progress") $("loadText").textContent = m.text;
     else if (m.type === "ready") onReady(m.meta);
     else if (m.type === "state") onState(m.state, m.save);
+    else if (m.type === "frame" || m.type === "match") onWatch(m);
     else if (m.type === "error") {
       setBusy(false);
       $("loadText").textContent = "Error: " + m.text;
       $("prompt").innerHTML = `<span class="err">Something went wrong: ${esc(m.text)}</span>`;
+      if (W && W.running) { $("wStatus").innerHTML = `<span class="err">Something went wrong: ${esc(m.text)}</span>`; finishWatch("error"); }
     }
   };
   worker.onerror = e => { $("loadText").textContent = "Could not start the engine: " + (e.message || "worker error"); };
@@ -223,6 +266,8 @@ function startWorker() {
 }
 
 function onReady(m) {
+  engineReady = true;
+  if (meta) return;                 // the engine restarted after a stopped AI-vs-AI series
   meta = m;
   const teams = m.teams.slice().sort((a, b) => a.name.localeCompare(b.name));
   const tOpt = t => `<option value="${esc(t.key)}">${esc(t.name)}${/verified|4E/.test(t.source) ? "" : " (3E)"}</option>`;
@@ -230,16 +275,30 @@ function onReady(m) {
   $("sAi").innerHTML = teams.map(tOpt).join("");
   $("sYou").value = "dwarf"; $("sAi").value = "woodElf";
   $("sBoard").innerHTML = m.boards.map(b => `<option value="${esc(b.key)}">${esc(b.name)} (${esc(b.key)})</option>`).join("");
+  $("wA").innerHTML = $("sYou").innerHTML; $("wB").innerHTML = $("sYou").innerHTML;
+  $("wA").value = "dwarf"; $("wB").value = "woodElf";
+  $("wBoard").innerHTML = `<option value="all">All ${m.boards.length} pitches, in turn</option>` + $("sBoard").innerHTML;
   try {
     const last = JSON.parse(localStorage.getItem(SAVE_KEY + "-cfg") || "null");
     if (last) for (const [id, v] of Object.entries(last)) if ($(id)) $(id).value = v;
+    const wl = JSON.parse(localStorage.getItem(SAVE_KEY + "-watch") || "null");
+    if (wl) for (const [id, v] of Object.entries(wl)) if ($(id)) $(id).value = v;
+    $("wNout").textContent = $("wN").value;
     if (localStorage.getItem(SAVE_KEY)) $("bResume").classList.remove("hide");
   } catch (e) {}
   $("loadStatus").classList.add("hide");
   $("bStart").disabled = false;
+  $("bWatch").disabled = false;
+}
+
+function setMode(m) {
+  mode = m;
+  for (const id of ["qpanel", "handpanel", "selinfo"]) $(id).classList.toggle("hide", m === "watch" || (id === "selinfo"));
+  $("wpanel").classList.toggle("hide", m !== "watch");
 }
 
 function showGame() {
+  setMode("play");
   $("setup").classList.add("hide");
   $("game").classList.remove("hide");
   $("bNew").classList.remove("hide");
@@ -261,6 +320,7 @@ $("bResume").onclick = () => {
   send({type: "load", text}, "Restoring your match…");
 };
 $("bNew").onclick = () => {
+  if (W) stopWatch(true);
   $("game").classList.add("hide"); $("setup").classList.remove("hide");
   $("bNew").classList.add("hide"); $("bUndo").classList.add("hide");
   try { if (localStorage.getItem(SAVE_KEY)) $("bResume").classList.remove("hide"); } catch (e) {}
@@ -291,13 +351,15 @@ async function onState(st, save) {
 }
 
 function draw(st) {
-  $("nYou").textContent = st.teams[0] + " (you)";
-  $("nAi").textContent = st.teams[1] + " (AI)";
+  const watch = mode === "watch";
+  $("nYou").textContent = st.teams[0] + (watch ? "" : " (you)");
+  $("nAi").textContent = st.teams[1] + (watch ? "" : " (AI)");
   $("pYou").textContent = st.score[0];
   $("pAi").textContent = st.score[1];
   $("hsub").textContent = st.board.name;
-  const who = st.cur === 0 ? "Your" : "AI's";
+  const who = watch ? st.teams[st.cur] + "'s" : st.cur === 0 ? "Your" : "AI's";
   let ti = `${who} turn ${st.turn[st.cur]}`;
+  if (watch && W) ti = `Match ${Math.min(W.results.length + 1, W.n)} of ${W.n} · ` + (st.over ? "full time" : ti);
   if (st.cur === 0 && st.question && st.question.kind === "action") ti += ` · ${st.actions_left} action${st.actions_left === 1 ? "" : "s"} left`;
   if (st.final_turns != null) ti += ` · deck empty: final turns`;
   if (isSetup(st)) ti = "Set-up: place your team in your End Zone (row 1)";
@@ -534,7 +596,7 @@ function setupClick(cell, tok) {
 }
 
 function onPitchClick(e) {
-  if (!S || busy || animating) return;
+  if (mode === "watch" || !S || busy || animating) return;
   const cell = e.target.closest(".cell");
   const tok = e.target.closest(".tok");
   if (isSetup(S)) return setupClick(cell, tok);
@@ -577,6 +639,154 @@ function openMenu(cell, here) {
 }
 function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); if (selected != null && S) { selected = null; draw(S); } } });
+
+// ---------------------------------------------------------------- AI vs AI
+$("wN").oninput = () => { $("wNout").textContent = $("wN").value; };
+$("bWatch").onclick = () => {
+  const ids = ["wA", "wB", "wBoard", "wDepth", "wN", "wSpeed"];
+  try { localStorage.setItem(SAVE_KEY + "-watch", JSON.stringify(Object.fromEntries(ids.map(i => [i, $(i).value])))); } catch (e) {}
+  const all = $("wBoard").value === "all";
+  const depth = +$("wDepth").value;
+  startWatch({a: $("wA").value, b: $("wB").value, depth, samples: depth === 2 ? 4 : 3,
+    boards: all ? meta.boards.map(b => b.key) : [$("wBoard").value],
+    seed: Math.floor(Math.random() * 1e9)}, +$("wN").value);
+};
+$("wSpeed2").onchange = () => { $("wSpeed").value = $("wSpeed2").value; };
+$("wStop").onclick = () => stopWatch(false);
+$("wAgain").onclick = () => startWatch(Object.assign({}, W.cfg, {seed: Math.floor(Math.random() * 1e9)}), W.n);
+$("wCopy").onclick = async () => {
+  const keys = Object.keys(W.results[0]);
+  const csv = [keys.join(",")].concat(W.results.map(r => keys.map(k => JSON.stringify(r[k] ?? "")).join(","))).join("\n");
+  try { await navigator.clipboard.writeText(csv); $("wStatus").textContent = "Results copied as CSV."; }
+  catch (e) { $("wStatus").textContent = "Your browser did not allow copying."; }
+};
+
+function startWatch(cfg, n) {
+  W = {cfg, n, results: [], queue: [], pending: null, timer: null, running: true, t0: Date.now()};
+  $("setup").classList.add("hide"); $("game").classList.remove("hide");
+  $("bNew").classList.remove("hide"); $("bUndo").classList.add("hide");
+  $("wSpeed2").value = $("wSpeed").value;
+  setMode("watch");
+  const name = k => meta.teams.find(t => t.key === k).name;
+  W.names = [name(cfg.a), name(cfg.b)];
+  $("wTitle").textContent = `${W.names[0]} vs ${W.names[1]}`;
+  $("wStop").classList.remove("hide"); $("wAgain").classList.add("hide"); $("wCopy").classList.add("hide");
+  $("log").innerHTML = "";
+  renderResults();
+  nextMatch();
+}
+
+function nextMatch() {
+  if (!W || !W.running) return;
+  if (W.results.length >= W.n) return finishWatch("done");
+  if (!engineReady) { W.waiting = setTimeout(nextMatch, 300); return; }
+  const animate = +$("wSpeed2").value > 0;
+  W.matchStart = Date.now();
+  $("wStatus").innerHTML = `<span class="spin"></span><span>Playing match ${W.results.length + 1} of ${W.n}…</span>`;
+  worker.postMessage({type: "watch", cfg: Object.assign({animate}, W.cfg), i: W.results.length});
+}
+
+function onWatch(m) {
+  if (!W || !W.running || m.i !== W.results.length) return;
+  if (m.type === "frame") W.queue.push(m.state); else W.pending = m;
+  pump();
+}
+
+function pump() {
+  if (!W || W.timer) return;
+  if (W.queue.length) {
+    draw(W.queue.shift());
+    const ms = +$("wSpeed2").value;
+    W.timer = setTimeout(() => { W.timer = null; pump(); }, ms > 0 ? ms : 0);
+    return;
+  }
+  if (W.pending) {
+    const m = W.pending;
+    W.pending = null;
+    W.results.push(m.result);
+    draw(m.state);
+    renderResults();
+    const fast = +$("wSpeed2").value === 0;
+    W.timer = setTimeout(() => { W.timer = null; nextMatch(); }, fast ? 30 : 1500);
+  }
+}
+
+function stopWatch(leaving) {
+  if (!W) return;
+  const busyNow = W.running && W.results.length < W.n;
+  W.running = false;
+  clearTimeout(W.timer); clearTimeout(W.waiting); W.timer = null;
+  if (busyNow) {                     // the match in progress can't be interrupted: restart the engine
+    worker.terminate();
+    engineReady = false;
+    startWorker();
+  }
+  if (!leaving) finishWatch("stopped");
+  else W = null;
+}
+
+function finishWatch(why) {
+  W.running = false;
+  const n = W.results.length;
+  if (why !== "error") $("wStatus").textContent = why === "done" ? `Finished: ${n} match${n === 1 ? "" : "es"} played.`
+    : `Stopped after ${n} match${n === 1 ? "" : "es"}.`;
+  $("wStop").classList.add("hide"); $("wAgain").classList.remove("hide");
+  $("wCopy").classList.toggle("hide", !n);
+  renderResults();
+}
+
+function wilson(k, n, z = 1.96) {
+  if (!n) return [0, 0];
+  const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n);
+  const r = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return [(c - r) / d, (c + r) / d];
+}
+
+function renderResults() {
+  const R = W.results, n = R.length, [A, B] = W.names;
+  $("wProg").style.width = (100 * n / W.n) + "%";
+  if (!n) { $("wRes").innerHTML = `<p class="hint">Results appear here after each match.</p>`; return; }
+  const cnt = k => R.filter(r => r.result === k).length;
+  const a = cnt("A"), d = cnt("draw"), b = cnt("B");
+  const pct = x => Math.round(100 * x / n) + "%";
+  const [lo, hi] = wilson(a + d / 2, n);
+  const avg = k => R.reduce((t, r) => t + (r[k] || 0), 0) / n;
+  const rows = [["Points scored", "score"], ["Touchdowns", "tds"], ["Challenge Card points", "card_points"],
+    ["Knockdowns caused", "knockdowns_caused"], ["Injuries caused", "injuries_caused"], ["Completed throws", "throws_ok"]];
+  const bar = (x, y) => { const m = Math.max(x, y, 0.001); return `<span class="bar"><i style="width:${50 * x / m}px;background:var(--you)"></i><i style="width:${50 * y / m}px;background:var(--ai)"></i></span>`; };
+  const f1 = x => x.toFixed(1);
+  let h = `<div class="wdl"><div><b style="color:var(--you)">${a}</b><span>${esc(A)} wins · ${pct(a)}</span></div>
+    <div><b>${d}</b><span>draws · ${pct(d)}</span></div>
+    <div><b style="color:var(--ai)">${b}</b><span>${esc(B)} wins · ${pct(b)}</span></div></div>
+    <div class="split" title="wins, draws, losses"><i style="width:${100 * a / n}%;background:var(--you)"></i><i style="width:${100 * d / n}%;background:#9aa69c"></i><i style="width:${100 * b / n}%;background:var(--ai)"></i></div>
+    <p class="hint">${esc(A)}'s share (wins plus half the draws): <b>${Math.round(100 * (a + d / 2) / n)}%</b>, 95% range ${Math.round(100 * lo)}–${Math.round(100 * hi)}%${n < 20 ? ". Too few matches to be sure." : "."}</p>
+    <table class="cmp"><tr><th>Average per match</th><th>${esc(A)}</th><th>${esc(B)}</th><th></th></tr>
+    ${rows.map(([l, k]) => { const x = avg(k === "score" ? "score_a" : k + "_a"), y = avg(k === "score" ? "score_b" : k + "_b"); return `<tr><td>${l}</td><td>${f1(x)}</td><td>${f1(y)}</td><td>${bar(x, y)}</td></tr>`; }).join("")}
+    </table>`;
+  const why = {sudden_death: "Sudden Death (10-point lead)", points: "final whistle", turn_limit: "turn limit"};
+  const ends = {};
+  for (const r of R) ends[r.end_reason] = (ends[r.end_reason] || 0) + 1;
+  h += `<p class="hint" style="margin-top:10px">How matches ended: ${Object.entries(ends).map(([k, v]) => `${esc(why[k] || k)} ${v}`).join(" · ")}.
+    When ${esc(A)} kicked off: ${share(R.filter(r => r.a_first))} share; when ${esc(B)} did: ${share(R.filter(r => !r.a_first))}.</p>`;
+  if (W.cfg.boards.length > 1) {
+    const by = {};
+    for (const r of R) (by[r.board_name] = by[r.board_name] || []).push(r);
+    h += `<table class="cmp"><tr><th>Pitch</th><th>Played</th><th>${esc(A)} W–D–L</th><th>Avg score</th></tr>` +
+      Object.entries(by).map(([p, rs]) => `<tr><td>${esc(p)}</td><td>${rs.length}</td><td>${rs.filter(r => r.result === "A").length}–${rs.filter(r => r.result === "draw").length}–${rs.filter(r => r.result === "B").length}</td><td>${f1(rs.reduce((t, r) => t + r.score_a, 0) / rs.length)}–${f1(rs.reduce((t, r) => t + r.score_b, 0) / rs.length)}</td></tr>`).join("") + `</table>`;
+  }
+  h += `<h3 style="margin-top:14px">Matches</h3><ul class="recent">` + R.slice().reverse().slice(0, 12).map(r =>
+    `<li>#${r.i + 1} · ${esc(r.board_name)} · <span style="color:var(--${r.result === "A" ? "you" : r.result === "B" ? "ai" : "muted"});font-weight:600">${esc(A)} ${r.score_a}–${r.score_b} ${esc(B)}</span></li>`).join("") + `</ul>`;
+  if (n < W.n && W.running && +$("wSpeed2").value === 0) {
+    const per = (Date.now() - W.t0) / n / 1000, left = Math.round(per * (W.n - n));
+    h += `<p class="hint">About ${left < 90 ? left + " seconds" : Math.round(left / 60) + " minutes"} to go.</p>`;
+  }
+  $("wRes").innerHTML = h;
+}
+
+function share(rs) {
+  if (!rs.length) return "–";
+  return Math.round(100 * rs.reduce((t, r) => t + (r.result === "A" ? 1 : r.result === "draw" ? 0.5 : 0), 0) / rs.length) + "%";
+}
 
 startWorker();
 }
